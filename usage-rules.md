@@ -66,6 +66,7 @@ crash of its own.
 | `{:shutdown, {:exited, status}}` | ffmpeg exited by itself |
 | `{:shutdown, {:no_frames, ms}}` | No frame within `:start_timeout_ms`; ffmpeg stopped |
 | `{:shutdown, :teardown_unconfirmed}` | No exit status after a stop; the camera may still be held |
+| `{:shutdown, {:sink_exited, reason}}` | The sink exited (its hub died); ffmpeg stopped |
 | `{:open_failed, reason}` | The backend could not start |
 
 ## Options
@@ -88,6 +89,9 @@ crash of its own.
 - **Starting a replacement before the old capture has exited.** Two ffmpegs
   then contend for one camera, and the second fails in a way that looks like
   broken hardware.
+- **Letting the driver exit without waiting for its capture.** A supervisor
+  restarts the driver at once, which is the same race. Call
+  `Capture.stop_and_wait/1` from `terminate/2`.
 - **Wrapping the sink in a `Task`.** The synchronous sink is what bounds
   delivery.
 - **Killing ffmpeg yourself.** MuonTrap is its parent; close the capture
