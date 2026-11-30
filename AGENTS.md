@@ -100,6 +100,13 @@ alive until it arrives. When it does not arrive within `:stop_timeout_ms` plus
 a margin, `Capture` exits `{:shutdown, :teardown_unconfirmed}` so the driver
 can refuse to open a second ffmpeg against a camera the first may still hold.
 
+**A sink that exits is a stop, not a crash.** The sink is a synchronous call
+to a hub, and a hub can die. Crashing would close the port and leave ffmpeg
+to be killed after `Capture` had gone, with nothing waiting for the camera to
+be free. Instead `Capture` stops ffmpeg as on request and exits
+`{:shutdown, {:sink_exited, reason}}` once the exit status arrives. A driver
+going down does the same from its `terminate/2` with `stop_and_wait/1`.
+
 **Events are tagged `{:bb_camera_ffmpeg, capture_pid, event}`.** Drivers
 match on that.
 
